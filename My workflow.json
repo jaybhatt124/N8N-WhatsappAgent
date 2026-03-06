@@ -1,0 +1,136 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        -32
+      ],
+      "id": "6093a216-d3b1-4985-b572-d17cd578ddac",
+      "name": "WhatsApp Trigger",
+      "webhookId": "3add0004-9b33-43ab-870c-b28d9e13f9a0",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "LfA7fpXC6q8vODDb",
+          "name": "WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are my assistant. Reply concisely to this message from  {{ $json.contacts[0].profile.name }} {{ $json.messages[0].text.body }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        32,
+        -32
+      ],
+      "id": "6686b415-0015-4d95-bc5c-f083243262bc",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-safeguard-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        176
+      ],
+      "id": "dad6126d-64cd-44f7-89de-5a5783a2922d",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "2YxO7ZInckm0kFO1",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "989567847577136",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        384,
+        -29
+      ],
+      "id": "5aa0ccc0-aff2-4891-84bc-f338749c1a0f",
+      "name": "Send message",
+      "webhookId": "f0f50795-c2d2-458c-809d-a08b31bb1f8d",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "yjQ0mqXVtOvO3yOf",
+          "name": "WhatsApp account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "9ea7d1a4-c8db-4c12-a0b4-92573d05abf6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b21276cec62e47553e8500c79ef1d7440c89bfd24216899928ebf97feccf378e"
+  },
+  "id": "v2DNTkFbsaNQ8gm3",
+  "tags": []
+}
